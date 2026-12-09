@@ -1,0 +1,15 @@
+---
+all:
+  children:
+    web:
+      hosts:
+        web-prod-01:
+          ansible_host: 203.0.113.10 # Заменить адресом своего сервера
+    database:
+      hosts:
+        db-prod-01:
+          ansible_host: 203.0.113.11
+  vars:
+    ansible_user: deploy
+    ansible_become: true
+    # Пароль и SSH-ключи передаются отдельно, не хранить их в inventory.
