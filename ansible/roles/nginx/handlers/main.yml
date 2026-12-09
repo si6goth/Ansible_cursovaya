@@ -1,0 +1,10 @@
+---
+- name: Проверить и перезагрузить Nginx
+  ansible.builtin.command: nginx -t
+  changed_when: false
+  notify: Перезагрузить Nginx
+
+- name: Перезагрузить Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded
