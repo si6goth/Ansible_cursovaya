@@ -1,0 +1,20 @@
+---
+- name: Базовая подготовка всех узлов
+  hosts: all
+  become: true
+  roles:
+    - base
+
+- name: Настройка узла базы данных
+  hosts: database
+  become: true
+  roles:
+    - postgres
+    - backup
+
+- name: Настройка веб-узла
+  hosts: web
+  become: true
+  roles:
+    - docker
+    - nginx
