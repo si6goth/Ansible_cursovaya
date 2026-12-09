@@ -1,4 +1,12 @@
 ---
+- name: Проверить, что пароль приложения задан
+  ansible.builtin.assert:
+    that:
+      - postgresql_password is defined
+      - postgresql_password | length >= 16
+      - postgresql_password != "CHANGE_ME_USE_VAULT"
+    fail_msg: "Задайте postgresql_password (не менее 16 символов) через Ansible Vault или защищенную переменную."
+
 - name: Установить PostgreSQL и Python driver
   ansible.builtin.apt:
     name:
@@ -17,7 +25,7 @@
 - name: Настроить адреса прослушивания
   ansible.builtin.lineinfile:
     path: "/etc/postgresql/{{ postgresql_version }}/main/postgresql.conf"
-    regexp: '^#?listen_addresses\s*='
+    regexp: '^#?listen_addresses\\s*='
     line: "listen_addresses = '{{ postgresql_listen_addresses }}'"
   notify: Перезапустить PostgreSQL
 
