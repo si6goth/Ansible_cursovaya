@@ -1,65 +1,101 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <title>InfraControl — инфраструктура как код</title>
-  <style>
-    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--muted:#91a1b8;--line:#26364d;--green:#42d392;--blue:#6aa9ff}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#1b3453 0,transparent 35%),var(--bg);color:#edf4ff;font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif}
-    .wrap{max-width:1180px;margin:auto;padding:28px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:32px}
-    .brand{font-weight:750;font-size:21px;letter-spacing:-.5px}.brand span{color:var(--green)}.pill{border:1px solid #285a4a;color:var(--green);border-radius:30px;padding:7px 12px;font-size:12px}
-    .hero h1{font-size:clamp(30px,5vw,52px);line-height:1.05;max-width:760px;margin:0 0 14px;letter-spacing:-1.8px}.hero p{color:var(--muted);max-width:680px;margin:0 0 26px}
-    .actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:1px solid var(--line);border-radius:10px;padding:10px 15px;background:#17263d;color:#edf4ff;cursor:pointer}.btn.primary{background:var(--green);color:#062217;border-color:var(--green);font-weight:700}
-    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:34px 0}.card{background:linear-gradient(145deg,#17263b,#101a2b);border:1px solid var(--line);border-radius:15px;padding:18px}
-    .metric{font-size:28px;font-weight:750}.muted{color:var(--muted);font-size:13px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:7px}
-    .section{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.section h2{font-size:17px;margin:0 0 16px}.node{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.node:last-child{border:0}
-    .tag{font-size:11px;color:var(--green);background:#15372f;padding:4px 8px;border-radius:20px;white-space:nowrap}.tag.blue{color:var(--blue);background:#172d4a}
-    .steps{display:grid;gap:12px}.step{display:flex;gap:12px;align-items:flex-start}.num{width:26px;height:26px;display:grid;place-items:center;background:#203653;border-radius:8px;color:var(--blue);font-weight:700;flex:none}
-    .footer{margin-top:32px;color:var(--muted);font-size:12px}
-    @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.section{grid-template-columns:1fr}.wrap{padding:20px}}
-    @media(max-width:440px){.grid{grid-template-columns:1fr 1fr}.metric{font-size:23px}.top{align-items:flex-start;flex-direction:column}.node{align-items:flex-start;flex-direction:column}}
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220">
+<title>InfraControl — панель управления инфраструктурой</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--side:#0e1929;--panel:#121f32;--panel2:#17263b;--line:#263951;--text:#edf4ff;--muted:#91a2ba;--green:#42d392;--blue:#6aa9ff;--amber:#f2bd66;--red:#ff7c86}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:244px minmax(0,1fr)}aside{background:var(--side);border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;gap:30px}.logo{display:flex;align-items:center;gap:11px;padding:0 10px;font-size:19px;font-weight:800;letter-spacing:-.6px}.logo-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#42d392,#1b9d79);display:grid;place-items:center;color:#06251b;font-weight:900}.logo span{color:var(--green)}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#71849e;padding:0 12px;margin-bottom:8px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#9eafc5;text-align:left;padding:11px 12px;border-radius:9px;display:flex;gap:12px;align-items:center}.nav button:hover,.nav button.active{background:#1a2c43;color:#fff}.nav button.active{box-shadow:inset 2px 0 var(--green)}.ico{width:18px;text-align:center;color:#8da4c2;font-size:16px}.side-bottom{margin-top:auto;border:1px solid var(--line);background:#111f32;border-radius:12px;padding:14px}.side-bottom strong{display:block;font-size:12px;margin-bottom:4px}.side-bottom p{color:var(--muted);font-size:11px;margin:0}.main{min-width:0;padding:27px clamp(18px,3vw,42px) 40px;max-width:1600px;width:100%;margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}.crumb{color:var(--muted);font-size:12px}.crumb b{color:var(--text);font-weight:600}.top-actions{display:flex;gap:10px;align-items:center}.demo{border:1px solid #285a4a;color:var(--green);background:#10271f;border-radius:30px;padding:7px 11px;font-size:11px}.avatar{height:34px;width:34px;border-radius:50%;display:grid;place-items:center;background:#243b58;color:#c8dcf5;font-weight:700}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:24px}.heading h1{font-size:clamp(25px,3vw,34px);line-height:1.15;letter-spacing:-1px;margin:0 0 7px}.heading p{margin:0;color:var(--muted);font-size:13px}.btn{border:1px solid var(--line);border-radius:9px;background:#1a2a40;color:var(--text);padding:9px 13px}.btn:hover{border-color:#4b6688}.btn.primary{background:var(--green);border-color:var(--green);color:#08251b;font-weight:750}.btn.small{padding:6px 9px;font-size:12px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.panel,.metric{background:linear-gradient(145deg,#15243a,#111d2e);border:1px solid var(--line);border-radius:13px}.metric{padding:17px}.metric-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.metric-icon{width:29px;height:29px;border-radius:8px;background:#203b3a;color:var(--green);display:grid;place-items:center}.metric-value{font-size:27px;font-weight:780;letter-spacing:-.8px;margin:10px 0 2px}.metric-foot{font-size:11px;color:var(--muted)}.good{color:var(--green)}.blue{color:var(--blue)}.amber{color:var(--amber)}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:14px}.panel{padding:18px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.panel h2{font-size:14px;margin:0;font-weight:700}.sub{color:var(--muted);font-size:11px}.node{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #22334a}.node:last-child{border:0;padding-bottom:0}.node:first-of-type{padding-top:3px}.node-left{display:flex;align-items:center;gap:12px;min-width:0}.node-icon{width:36px;height:36px;border-radius:10px;background:#1d3048;display:grid;place-items:center;color:#9dc4f5;flex:none}.node-name{font-weight:650;font-size:12px}.node-meta{font-size:11px;color:var(--muted)}.status{font-size:10px;border-radius:30px;padding:4px 8px;white-space:nowrap;background:#15372f;color:var(--green)}.status.info{background:#172d4a;color:var(--blue)}.status.warn{background:#3a2d1b;color:var(--amber)}.timeline{display:grid;gap:0}.timeline-item{display:grid;grid-template-columns:25px 1fr;gap:10px;position:relative;padding-bottom:17px}.timeline-item:not(:last-child):before{content:"";position:absolute;left:11px;top:24px;bottom:0;width:1px;background:#344a65}.stepno{width:23px;height:23px;border:1px solid #426080;border-radius:7px;display:grid;place-items:center;font-size:10px;color:var(--blue);background:#192d45;z-index:1}.timeline b{font-size:12px}.timeline p{margin:2px 0 0;color:var(--muted);font-size:11px}.bar{height:6px;background:#26384f;border-radius:10px;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;width:82%;background:var(--green);border-radius:10px}.activity{margin-top:14px}.activity-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #22334a}.activity-row:last-child{border:0}.activity-dot{height:7px;width:7px;background:var(--green);border-radius:50%;margin-top:6px;flex:none}.activity-row p{margin:0;font-size:11px}.activity-row small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.view{display:none}.view.active{display:block}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #25364c;font-size:11px}th{color:var(--muted);font-weight:550}td{color:#dce7f5}.service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.service{border:1px solid var(--line);background:#142239;border-radius:11px;padding:15px}.service h3{font-size:13px;margin:0 0 5px}.service p{font-size:11px;color:var(--muted);margin:0 0 12px}.backup-callout{padding:14px;border:1px solid #3c4d63;background:#17283d;border-radius:10px;margin-bottom:14px}.backup-callout strong{font-size:13px}.backup-callout p{font-size:11px;color:var(--muted);margin:4px 0 0}.notice{font-size:11px;color:var(--amber);margin-top:12px}.footer{color:#72849c;font-size:10px;margin-top:24px}.mobile-menu{display:none}
+@media(max-width:1050px){.app{grid-template-columns:205px minmax(0,1fr)}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}
+@media(max-width:700px){.app{display:block}aside{padding:13px 16px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.logo{padding:0}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:8px 10px}.nav button.active{box-shadow:inset 0 -2px var(--green)}.eyebrow,.side-bottom{display:none}.main{padding:20px 15px 30px}.topbar{margin-bottom:22px}.heading{align-items:flex-start;flex-direction:column}.heading .btn{width:100%}.service-grid{grid-template-columns:1fr}}
+@media(max-width:420px){.metrics{gap:8px}.metric{padding:12px}.metric-value{font-size:23px}.metric-foot{font-size:10px}.demo{font-size:10px}}
+</style>
 </head>
 <body>
-<main class="wrap">
-  <header class="top">
-    <div class="brand">Infra<span>Control</span> / DevOps</div>
-    <div class="pill"><i class="dot"></i> DEMO · инфраструктура описана кодом</div>
-  </header>
-  <section class="hero">
-    <h1>Управляйте инфраструктурой. Не рутиной.</h1>
-    <p>Демонстрационный интерфейс проекта автоматизации развертывания с Ansible, Vagrant, Docker, Nginx и PostgreSQL. Показаны компоненты и параметры стенда, а не телеметрия работающих серверов.</p>
-    <div class="actions">
-      <button class="btn primary" onclick="document.querySelector('#nodes').scrollIntoView({behavior:'smooth'})">Посмотреть узлы</button>
-      <button class="btn" onclick="alert('Демо-интерфейс: реальные метрики подключаются через API мониторинга.')">Проверить систему</button>
+<div class="app">
+<aside>
+  <div class="logo"><div class="logo-mark">I</div><div>Infra<span>Control</span></div></div>
+  <div><div class="eyebrow">Рабочая область</div><nav class="nav" aria-label="Основная навигация">
+    <button class="active" data-view="overview"><span class="ico">◫</span>Обзор</button>
+    <button data-view="nodes"><span class="ico">▦</span>Инфраструктура</button>
+    <button data-view="automation"><span class="ico">⌘</span>Автоматизация</button>
+    <button data-view="backups"><span class="ico">◷</span>Резервные копии</button>
+  </nav></div>
+  <div class="side-bottom"><strong>Учебный стенд</strong><p>Показаны параметры проекта. Статусы серверов не поступают из реального мониторинга.</p></div>
+</aside>
+<main class="main">
+  <header class="topbar"><div class="crumb">Проекты / <b>InfraControl</b></div><div class="top-actions"><span class="demo">● DEMO · учебный режим</span><div class="avatar" aria-label="Профиль">IC</div></div></header>
+  <section class="view active" id="overview">
+    <div class="heading"><div><h1>Обзор инфраструктуры</h1><p>Единая панель конфигурации и автоматизации серверного стенда.</p></div><button class="btn" id="checkBtn">Проверить конфигурацию</button></div>
+    <div class="metrics">
+      <article class="metric"><div class="metric-top">Управляемые узлы <span class="metric-icon">▦</span></div><div class="metric-value">02</div><div class="metric-foot">web1 · db1 в inventory</div></article>
+      <article class="metric"><div class="metric-top">Компоненты <span class="metric-icon">◇</span></div><div class="metric-value">05</div><div class="metric-foot">Ansible, Docker, Nginx, PostgreSQL, Vagrant</div></article>
+      <article class="metric"><div class="metric-top">Хранение копий <span class="metric-icon">◷</span></div><div class="metric-value">14 <span style="font-size:13px;color:var(--muted)">дней</span></div><div class="metric-foot">Политика ротации резервных копий</div></article>
+      <article class="metric"><div class="metric-top">Подход <span class="metric-icon">⌘</span></div><div class="metric-value">IaC</div><div class="metric-foot">Инфраструктура как код</div></article>
+    </div>
+    <div class="layout">
+      <article class="panel"><div class="panel-head"><div><h2>Узлы инфраструктуры</h2><div class="sub">Состав согласно Ansible inventory</div></div><button class="btn small" data-go="nodes">Все узлы →</button></div>
+        <div class="node"><div class="node-left"><div class="node-icon">▣</div><div><div class="node-name">web1 · 192.168.56.10</div><div class="node-meta">Ubuntu 22.04 · Nginx · Docker Compose</div></div></div><span class="status info">В inventory</span></div>
+        <div class="node"><div class="node-left"><div class="node-icon">▤</div><div><div class="node-name">db1 · 192.168.56.11</div><div class="node-meta">Ubuntu 22.04 · PostgreSQL</div></div></div><span class="status info">В inventory</span></div>
+        <div class="node"><div class="node-left"><div class="node-icon">◷</div><div><div class="node-name">Резервное копирование</div><div class="node-meta">pg_dump · cron · хранение 14 дней</div></div></div><span class="status">Настроено в роли</span></div>
+      </article>
+      <article class="panel"><div class="panel-head"><h2>Этапы развертывания</h2><span class="status">IaC</span></div><div class="timeline">
+        <div class="timeline-item"><span class="stepno">1</span><div><b>Vagrant</b><p>Создание двух виртуальных машин</p></div></div>
+        <div class="timeline-item"><span class="stepno">2</span><div><b>Ansible</b><p>Подготовка ОС и применение ролей</p></div></div>
+        <div class="timeline-item"><span class="stepno">3</span><div><b>Docker + Nginx</b><p>Запуск веб-интерфейса и reverse proxy</p></div></div>
+        <div class="timeline-item"><span class="stepno">4</span><div><b>PostgreSQL + Backup</b><p>База данных и резервное копирование</p></div></div>
+      </div></article>
+    </div>
+    <article class="panel activity"><div class="panel-head"><h2>Параметры проекта</h2><span class="sub">Из конфигурации репозитория</span></div><div class="service-grid">
+      <div class="service"><h3>Сеть стенда</h3><p>Приватная подсеть для связи двух ВМ.</p><b>192.168.56.0/24</b></div>
+      <div class="service"><h3>План резервирования</h3><p>Ежедневный запуск по cron.</p><b>02:15 · 14 дней хранения</b></div>
+    </div></article>
+  </section>
+  <section class="view" id="nodes">
+    <div class="heading"><div><h1>Инфраструктура</h1><p>Виртуальные машины и назначенные им роли.</p></div></div>
+    <article class="panel"><div class="panel-head"><h2>Реестр узлов</h2><span class="sub">ansible/inventories/vagrant/hosts.yml</span></div><div class="table-wrap"><table><thead><tr><th>Узел</th><th>IP-адрес</th><th>Операционная система</th><th>Назначение</th><th>Источник</th></tr></thead><tbody>
+      <tr><td><b>web1</b></td><td>192.168.56.10</td><td>Ubuntu 22.04</td><td>Nginx, Docker</td><td><span class="status info">Inventory</span></td></tr>
+      <tr><td><b>db1</b></td><td>192.168.56.11</td><td>Ubuntu 22.04</td><td>PostgreSQL, backup</td><td><span class="status info">Inventory</span></td></tr>
+    </tbody></table></div><p class="notice">Важно: отметка «Inventory» означает, что узел описан в конфигурации. Она не подтверждает, что виртуальная машина сейчас запущена.</p></article>
+    <div class="service-grid" style="margin-top:14px"><article class="panel"><h2>Веб-узел</h2><p class="sub">Роли docker и nginx</p><p>Frontend-контейнер публикуется на loopback-порту 8080. Nginx проксирует HTTP-запросы на локальный контейнер.</p></article><article class="panel"><h2>Узел базы данных</h2><p class="sub">Роли postgres и backup</p><p>PostgreSQL хранит базу appdb. Задачи резервного копирования запускают pg_dump по расписанию.</p></article></div>
+  </section>
+  <section class="view" id="automation">
+    <div class="heading"><div><h1>Автоматизация</h1><p>Как конфигурация превращается в работающий лабораторный стенд.</p></div></div>
+    <article class="panel"><div class="panel-head"><h2>Конвейер развертывания</h2><span class="status info">4 этапа</span></div><div class="timeline">
+      <div class="timeline-item"><span class="stepno">1</span><div><b>Vagrant — подготовка среды</b><p>Создает ВМ web и db на Ubuntu 22.04 и подключает их к приватной сети.</p><div class="sub">Файл: Vagrantfile</div></div></div>
+      <div class="timeline-item"><span class="stepno">2</span><div><b>Ansible — конфигурация серверов</b><p>Подключается по SSH и применяет роли base, postgres, backup, docker и nginx.</p><div class="sub">Файлы: playbooks/site.yml · ansible/roles/</div></div></div>
+      <div class="timeline-item"><span class="stepno">3</span><div><b>Docker Compose + Nginx</b><p>Запускает контейнер с HTML-интерфейсом и настраивает обратное проксирование.</p><div class="sub">Файлы: app/compose.yml · ansible/roles/nginx/</div></div></div>
+      <div class="timeline-item"><span class="stepno">4</span><div><b>PostgreSQL + резервное копирование</b><p>Создает пользователя и базу данных, устанавливает скрипт pg_dump и расписание cron.</p><div class="sub">Файлы: ansible/roles/postgres/ · ansible/roles/backup/</div></div></div>
+    </div></article>
+    <div class="service-grid" style="margin-top:14px">
+      <div class="service"><h3>Проверка синтаксиса</h3><p>Проверяет playbook перед запуском.</p><code>ansible-playbook --syntax-check</code></div>
+      <div class="service"><h3>Проверка качества</h3><p>Статический анализ YAML и Ansible.</p><code>ansible-lint · yamllint</code></div>
     </div>
   </section>
-  <section class="grid" aria-label="Сводные показатели">
-    <article class="card"><div class="muted">Управляемые узлы</div><div class="metric">02</div><div class="muted">web · database</div></article>
-    <article class="card"><div class="muted">Сервисы</div><div class="metric">04</div><div class="muted">Ansible · Docker · Nginx · PostgreSQL</div></article>
-    <article class="card"><div class="muted">Резервирование</div><div class="metric">14 дн.</div><div class="muted">политика хранения копий</div></article>
-    <article class="card"><div class="muted">Развертывание</div><div class="metric">IaC</div><div class="muted">повторяемая конфигурация</div></article>
-  </section>
-  <section class="section" id="nodes">
-    <article class="card">
-      <h2>Состав инфраструктуры</h2>
-      <div class="node"><div><b>web1 · 192.168.56.10</b><div class="muted">Ubuntu · Nginx · Docker Compose</div></div><span class="tag">узел в inventory</span></div>
-      <div class="node"><div><b>db1 · 192.168.56.11</b><div class="muted">Ubuntu · PostgreSQL</div></div><span class="tag">узел в inventory</span></div>
-      <div class="node"><div><b>backup job</b><div class="muted">pg_dump · cron</div></div><span class="tag blue">ежедневно 02:15</span></div>
-    </article>
-    <article class="card">
-      <h2>Путь развертывания</h2>
-      <div class="steps">
-        <div class="step"><span class="num">1</span><div><b>Vagrant</b><div class="muted">Создает две тестовые виртуальные машины</div></div></div>
-        <div class="step"><span class="num">2</span><div><b>Ansible</b><div class="muted">Применяет роли и шаблоны конфигурации</div></div></div>
-        <div class="step"><span class="num">3</span><div><b>Docker + Nginx</b><div class="muted">Публикуют демонстрационную веб-страницу</div></div></div>
-        <div class="step"><span class="num">4</span><div><b>PostgreSQL + backup</b><div class="muted">Хранят данные и формируют резервные копии</div></div></div>
-      </div>
+  <section class="view" id="backups">
+    <div class="heading"><div><h1>Резервные копии</h1><p>Параметры backup/restore, заданные в проекте.</p></div></div>
+    <div class="metrics">
+      <article class="metric"><div class="metric-top">Расписание <span class="metric-icon">◷</span></div><div class="metric-value">02:15</div><div class="metric-foot">Каждый день · cron</div></article>
+      <article class="metric"><div class="metric-top">Ротация <span class="metric-icon">↻</span></div><div class="metric-value">14 дней</div><div class="metric-foot">Настройка хранения</div></article>
+      <article class="metric"><div class="metric-top">Формат <span class="metric-icon">▤</span></div><div class="metric-value">dump</div><div class="metric-foot">PostgreSQL custom format</div></article>
+      <article class="metric"><div class="metric-top">Каталог <span class="metric-icon">▱</span></div><div class="metric-value" style="font-size:17px">/var/backups</div><div class="metric-foot">/postgresql</div></article>
+    </div>
+    <article class="panel"><div class="backup-callout"><strong>Операции выполняются через Ansible</strong><p>Эта панель показывает документацию и команды. Кнопки не запускают резервное копирование на сервере.</p></div>
+      <h2>Создать резервную копию вручную</h2><p class="sub">В терминале из корня проекта выполните:</p><pre><code>ansible-playbook -i ansible/inventories/vagrant/hosts.yml playbooks/backup-restore.yml --tags backup</code></pre>
+      <h2 style="margin-top:22px">Восстановить из файла</h2><p class="sub">Сначала убедитесь, что выбран правильный дамп. Восстановление меняет данные базы.</p><pre><code>ansible-playbook -i ansible/inventories/vagrant/hosts.yml playbooks/backup-restore.yml --tags restore -e backup_file=/var/backups/postgresql/ИМЯ_ФАЙЛА.dump</code></pre>
+      <p class="notice">Не выполняйте восстановление на единственной копии важных данных. Перед демонстрацией используйте только тестовую базу.</p>
     </article>
   </section>
-  <footer class="footer">InfraControl · учебный прототип. Состояние виртуальных машин необходимо проверять командами Vagrant и Ansible.</footer>
+  <footer class="footer">InfraControl · учебный интерфейс проекта Ansible. Состояние узлов, метрики и результаты операций не подключены к API мониторинга.</footer>
 </main>
-</body>
-</html>
+</div>
+<script>
+(function(){
+ const buttons=[...document.querySelectorAll('[data-view]')], views=[...document.querySelectorAll('.view')];
+ function show(id){views.forEach(v=>v.classList.toggle('active',v.id===id));buttons.forEach(b=>b.classList.toggle('active',b.dataset.view===id));window.scrollTo({top:0,behavior:'smooth'});}
+ buttons.forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
+ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+ document.getElementById('checkBtn').addEventListener('click',()=>alert('Это демонстрационный интерфейс. Для фактической проверки запустите bash scripts/check.sh и проверьте ВМ командами vagrant status и ansible all -m ping.'));
+})();
+</script>
+</body></html>
