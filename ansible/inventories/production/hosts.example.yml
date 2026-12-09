@@ -4,7 +4,7 @@ all:
     web:
       hosts:
         web-prod-01:
-          ansible_host: 203.0.113.10 # Заменить адресом своего сервера
+          ansible_host: 203.0.113.10  # Заменить адресом своего сервера
     database:
       hosts:
         db-prod-01:
