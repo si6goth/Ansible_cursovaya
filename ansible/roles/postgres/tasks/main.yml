@@ -1,0 +1,47 @@
+---
+- name: Установить PostgreSQL и Python driver
+  ansible.builtin.apt:
+    name:
+      - postgresql
+      - postgresql-contrib
+      - python3-psycopg2
+    state: present
+    update_cache: true
+
+- name: Включить PostgreSQL
+  ansible.builtin.service:
+    name: postgresql
+    state: started
+    enabled: true
+
+- name: Настроить адреса прослушивания
+  ansible.builtin.lineinfile:
+    path: "/etc/postgresql/{{ postgresql_version }}/main/postgresql.conf"
+    regexp: '^#?listen_addresses\s*='
+    line: "listen_addresses = '{{ postgresql_listen_addresses }}'"
+  notify: Перезапустить PostgreSQL
+
+- name: Разрешить подключения из приватной сети
+  ansible.builtin.blockinfile:
+    path: "/etc/postgresql/{{ postgresql_version }}/main/pg_hba.conf"
+    marker: "# {mark} ANSIBLE MANAGED NETWORK RULE"
+    block: |
+      host {{ postgresql_db }} {{ postgresql_user }} {{ postgresql_allowed_network }} scram-sha-256
+  notify: Перезапустить PostgreSQL
+
+- name: Создать роль приложения
+  become_user: postgres
+  community.postgresql.postgresql_user:
+    name: "{{ postgresql_user }}"
+    password: "{{ postgresql_password }}"
+    role_attr_flags: LOGIN
+    state: present
+  no_log: true
+
+- name: Создать базу приложения
+  become_user: postgres
+  community.postgresql.postgresql_db:
+    name: "{{ postgresql_db }}"
+    owner: "{{ postgresql_user }}"
+    encoding: UTF-8
+    state: present
