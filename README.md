@@ -1,66 +1,101 @@
-# Автоматизация инфраструктуры с Ansible
+# Ansible_cursovaya — автоматизация инфраструктуры
 
-Учебный проект: развертывание тестовой инфраструктуры с веб-сервером Nginx, PostgreSQL и автоматическим резервным копированием.
+Учебный проект по проектированию и автоматизации тестовой инфраструктуры с Ansible.
 
-## Состав проекта
+## Архитектура
 
-- `Vagrantfile` — две виртуальные машины для лабораторного стенда.
-- `ansible/` — inventory, общие переменные и роли.
-- `playbooks/` — основной сценарий и резервное копирование/восстановление.
-- `.github/workflows/` — статические проверки Ansible в GitHub Actions.
-- `docs/` — архитектура и порядок проверки.
+- **web1** — Ubuntu 22.04, Nginx reverse proxy и frontend в Docker Compose.
+- **db1** — Ubuntu 22.04 и PostgreSQL.
+- **backup** — ежедневный `pg_dump` в custom-формате, хранение 14 дней.
+- **Vagrant** создает две виртуальные машины в приватной сети `192.168.56.0/24`.
+
+## Структура репозитория
+
+```text
+ansible/
+  inventories/{vagrant,production}/
+  group_vars/all.yml
+  roles/{base,postgres,backup,docker,nginx}/
+playbooks/{site,backup-restore}.yml
+app/{compose.yml,site/index.html}
+docs/FIGMA_SPEC.md
+.github/workflows/ansible-lint.yml
+Vagrantfile
+```
 
 ## Требования
 
 - VirtualBox 7.x и Vagrant 2.4+
-- Ansible Core 2.15+ на управляющей машине
-- Python 3.10+
-- Для запуска локального стенда: 4 ГБ свободной RAM (две VM)
+- Python 3.10+ и Ansible Core 2.15+ на управляющей машине
+- SSH-клиент
+- Около 4 ГБ свободной оперативной памяти для двух ВМ
 
-## Быстрый старт
+На Windows рекомендуется запускать управляющие команды из WSL2.
+
+## Запуск локального стенда
+
+Из корня репозитория:
 
 ```bash
-python3 -m pip install -r requirements.txt
+python3 -m pip install ansible-core ansible-lint yamllint
 vagrant up
-ansible-galaxy install -r requirements.yml
-ansible-playbook -i ansible/inventories/vagrant/hosts.yml playbooks/site.yml
+ansible-galaxy collection install -r requirements.yml
+vagrant ssh-config web
+vagrant ssh-config db
+ansible -i ansible/inventories/vagrant/hosts.yml all -m ping
 ```
 
-Проверка веб-сервера:
+Inventory использует стандартные приватные ключи Vagrant в каталоге `.vagrant/`. Если Vagrant использует другой provider или путь к ключу отличается, обновите `ansible_ssh_private_key_file` по выводу `vagrant ssh-config`.
+
+Пароль базы необходимо передать отдельно (не коммитить его):
 
 ```bash
-curl -I http://192.168.56.10
+ansible-playbook -i ansible/inventories/vagrant/hosts.yml playbooks/site.yml \
+  -e 'postgresql_password=ЗАДАЙТЕ_СЛОЖНЫЙ_ПАРОЛЬ'
+```
+
+После развертывания откройте [http://127.0.0.1:8080](http://127.0.0.1:8080) или проверьте endpoint Nginx:
+
+```bash
+curl http://192.168.56.10/health
 ```
 
 ## Резервное копирование
 
-На узле базы данных роль `backup` устанавливает скрипт и cron-задачу. Для ручного запуска:
+Роль `backup` настраивает cron на ежедневный запуск в 02:15. Дампы создаются в `/var/backups/postgresql`, формат — PostgreSQL custom.
+
+Ручной запуск:
 
 ```bash
 ansible-playbook -i ansible/inventories/vagrant/hosts.yml playbooks/backup-restore.yml --tags backup
 ```
 
-Восстановление выполняется отдельно, с обязательным указанием файла дампа:
+Восстановление — потенциально разрушительная операция. Сначала сохраните текущее состояние базы и проверьте выбранный дамп:
 
 ```bash
-ansible-playbook -i ansible/inventories/vagrant/hosts.yml playbooks/backup-restore.yml --tags restore -e backup_file=/var/backups/postgresql/ИМЯ_ФАЙЛА.dump
+ansible-playbook -i ansible/inventories/vagrant/hosts.yml playbooks/backup-restore.yml \
+  --tags restore \
+  -e backup_file=/var/backups/postgresql/appdb-YYYYmmdd-HHMMSS.dump
 ```
 
-Перед восстановлением проверьте целевую базу и сохраните текущий дамп.
-
-## Проверки качества
+## Статические проверки и CI
 
 ```bash
-ansible-lint
-yamllint .
+bash scripts/check.sh
 ```
 
-GitHub Actions запускает эти проверки при push и pull request.
+GitHub Actions запускает yamllint и ansible-lint при push и pull request. Успешная статическая проверка не заменяет запуск виртуальных машин и интеграционные тесты.
 
-## Безопасность
+## Секреты и production
 
-Пароли и секреты не хранятся в репозитории. Для реального окружения задавайте их через Ansible Vault или секреты CI. Пример inventory для production не содержит рабочих адресов и учетных данных.
+Не используйте значение-заглушку из `ansible/group_vars/all.yml`. Для учебного запуска передайте пароль через переменную окружения/CLI, а для постоянного использования перенесите его в Ansible Vault. Не храните реальные пароли, приватные ключи и адреса инфраструктуры в открытом репозитории.
 
-## Примечание
+Пример production inventory — шаблон с TEST-NET адресами. Перед production дополнительно настройте TLS, firewall, ограничение доступа к PostgreSQL, мониторинг, удаленное хранение резервных копий и регулярные тесты восстановления.
 
-Стенд предназначен для обучения и локальной проверки. Перед использованием в production необходимо отдельно настроить TLS-сертификаты, firewall, управление секретами, мониторинг, ротацию и удаленное хранение резервных копий.
+## Figma и демонстрация
+
+Адаптивный HTML-прототип находится в `app/site/index.html`. Спецификация макета Figma — `docs/FIGMA_SPEC.md`. Файл Figma и публичный URL развернутого приложения пока не опубликованы: после создания/публикации добавьте ссылки в этот раздел.
+
+## Ограничения
+
+Стенд предназначен для лабораторной демонстрации. Нагрузочное и интеграционное тестирование следует проводить на запущенных ВМ и фиксировать фактические результаты; в репозитории не заявляются не выполненные тесты.
