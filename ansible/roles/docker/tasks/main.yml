@@ -1,0 +1,36 @@
+---
+- name: Установить Docker Engine и Compose plugin
+  ansible.builtin.apt:
+    name:
+      - docker.io
+      - docker-compose-v2
+    state: present
+    update_cache: true
+
+- name: Запустить Docker
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Создать каталог приложения
+  ansible.builtin.file:
+    path: "{{ app_root }}"
+    state: directory
+    mode: "0755"
+
+- name: Скопировать compose и веб-страницу
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ app_root }}/{{ item.dest }}"
+    mode: "0644"
+  loop:
+    - src: "{{ playbook_dir }}/../app/compose.yml"
+      dest: compose.yml
+    - src: "{{ playbook_dir }}/../app/site/index.html"
+      dest: index.html
+
+- name: Запустить веб-приложение
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_root }}"
+    state: present
