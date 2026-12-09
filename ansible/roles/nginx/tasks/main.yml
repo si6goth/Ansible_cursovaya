@@ -1,0 +1,31 @@
+---
+- name: Установить Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+
+- name: Установить конфигурацию виртуального хоста
+  ansible.builtin.template:
+    src: site.conf.j2
+    dest: /etc/nginx/sites-available/infra-demo
+    mode: "0644"
+  notify: Проверить и перезагрузить Nginx
+
+- name: Включить сайт
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/infra-demo
+    dest: /etc/nginx/sites-enabled/infra-demo
+    state: link
+  notify: Проверить и перезагрузить Nginx
+
+- name: Удалить сайт по умолчанию
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Проверить и перезагрузить Nginx
+
+- name: Запустить Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
