@@ -1,0 +1,2 @@
+---
+backup_script: /usr/local/sbin/backup-postgresql.sh
