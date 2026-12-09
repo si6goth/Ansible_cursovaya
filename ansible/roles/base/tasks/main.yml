@@ -1,0 +1,32 @@
+---
+- name: Обновить индекс пакетов
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_os_family == "Debian"
+
+- name: Установить базовые утилиты
+  ansible.builtin.apt:
+    name:
+      - curl
+      - git
+      - vim
+      - ufw
+      - ca-certificates
+      - gnupg
+    state: present
+  when: ansible_os_family == "Debian"
+
+- name: Создать группу сопровождения
+  ansible.builtin.group:
+    name: deploy
+    state: present
+
+- name: Создать пользователя сопровождения
+  ansible.builtin.user:
+    name: deploy
+    group: deploy
+    groups: sudo
+    append: true
+    shell: /bin/bash
+    create_home: true
