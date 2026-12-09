@@ -1,0 +1,24 @@
+---
+- name: Создать каталог резервных копий
+  ansible.builtin.file:
+    path: "{{ backup_dir }}"
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: "0700"
+
+- name: Установить скрипт резервного копирования
+  ansible.builtin.template:
+    src: backup-postgresql.sh.j2
+    dest: "{{ backup_script }}"
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Настроить ежедневное резервное копирование
+  ansible.builtin.cron:
+    name: "PostgreSQL {{ postgresql_db }} backup"
+    user: postgres
+    minute: "{{ backup_schedule.split()[0] }}"
+    hour: "{{ backup_schedule.split()[1] }}"
+    job: "{{ backup_script }} >> /var/log/postgresql-backup.log 2>&1"
