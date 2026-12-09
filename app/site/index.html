@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>InfraControl — инфраструктура как код</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--muted:#91a1b8;--line:#26364d;--green:#42d392;--blue:#6aa9ff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#1b3453 0,transparent 35%),var(--bg);color:#edf4ff;font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif}
+    .wrap{max-width:1180px;margin:auto;padding:28px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:32px}
+    .brand{font-weight:750;font-size:21px;letter-spacing:-.5px}.brand span{color:var(--green)}.pill{border:1px solid #285a4a;color:var(--green);border-radius:30px;padding:7px 12px;font-size:12px}
+    .hero h1{font-size:clamp(30px,5vw,52px);line-height:1.05;max-width:760px;margin:0 0 14px;letter-spacing:-1.8px}.hero p{color:var(--muted);max-width:680px;margin:0 0 26px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:1px solid var(--line);border-radius:10px;padding:10px 15px;background:#17263d;color:#edf4ff;cursor:pointer}.btn.primary{background:var(--green);color:#062217;border-color:var(--green);font-weight:700}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:34px 0}.card{background:linear-gradient(145deg,#17263b,#101a2b);border:1px solid var(--line);border-radius:15px;padding:18px}
+    .metric{font-size:28px;font-weight:750}.muted{color:var(--muted);font-size:13px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:7px}
+    .section{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.section h2{font-size:17px;margin:0 0 16px}.node{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.node:last-child{border:0}
+    .tag{font-size:11px;color:var(--green);background:#15372f;padding:4px 8px;border-radius:20px;white-space:nowrap}.tag.blue{color:var(--blue);background:#172d4a}
+    .steps{display:grid;gap:12px}.step{display:flex;gap:12px;align-items:flex-start}.num{width:26px;height:26px;display:grid;place-items:center;background:#203653;border-radius:8px;color:var(--blue);font-weight:700;flex:none}
+    .footer{margin-top:32px;color:var(--muted);font-size:12px}
+    @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.section{grid-template-columns:1fr}.wrap{padding:20px}}
+    @media(max-width:440px){.grid{grid-template-columns:1fr 1fr}.metric{font-size:23px}.top{align-items:flex-start;flex-direction:column}.node{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand">Infra<span>Control</span> / DevOps</div>
+    <div class="pill"><i class="dot"></i> DEMO · инфраструктура описана кодом</div>
+  </header>
+  <section class="hero">
+    <h1>Управляйте инфраструктурой. Не рутиной.</h1>
+    <p>Демонстрационный интерфейс проекта автоматизации развертывания с Ansible, Vagrant, Docker, Nginx и PostgreSQL. Показаны компоненты и параметры стенда, а не телеметрия работающих серверов.</p>
+    <div class="actions">
+      <button class="btn primary" onclick="document.querySelector('#nodes').scrollIntoView({behavior:'smooth'})">Посмотреть узлы</button>
+      <button class="btn" onclick="alert('Демо-интерфейс: реальные метрики подключаются через API мониторинга.')">Проверить систему</button>
+    </div>
+  </section>
+  <section class="grid" aria-label="Сводные показатели">
+    <article class="card"><div class="muted">Управляемые узлы</div><div class="metric">02</div><div class="muted">web · database</div></article>
+    <article class="card"><div class="muted">Сервисы</div><div class="metric">04</div><div class="muted">Ansible · Docker · Nginx · PostgreSQL</div></article>
+    <article class="card"><div class="muted">Резервирование</div><div class="metric">14 дн.</div><div class="muted">политика хранения копий</div></article>
+    <article class="card"><div class="muted">Развертывание</div><div class="metric">IaC</div><div class="muted">повторяемая конфигурация</div></article>
+  </section>
+  <section class="section" id="nodes">
+    <article class="card">
+      <h2>Состав инфраструктуры</h2>
+      <div class="node"><div><b>web1 · 192.168.56.10</b><div class="muted">Ubuntu · Nginx · Docker Compose</div></div><span class="tag">узел в inventory</span></div>
+      <div class="node"><div><b>db1 · 192.168.56.11</b><div class="muted">Ubuntu · PostgreSQL</div></div><span class="tag">узел в inventory</span></div>
+      <div class="node"><div><b>backup job</b><div class="muted">pg_dump · cron</div></div><span class="tag blue">ежедневно 02:15</span></div>
+    </article>
+    <article class="card">
+      <h2>Путь развертывания</h2>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><div><b>Vagrant</b><div class="muted">Создает две тестовые виртуальные машины</div></div></div>
+        <div class="step"><span class="num">2</span><div><b>Ansible</b><div class="muted">Применяет роли и шаблоны конфигурации</div></div></div>
+        <div class="step"><span class="num">3</span><div><b>Docker + Nginx</b><div class="muted">Публикуют демонстрационную веб-страницу</div></div></div>
+        <div class="step"><span class="num">4</span><div><b>PostgreSQL + backup</b><div class="muted">Хранят данные и формируют резервные копии</div></div></div>
+      </div>
+    </article>
+  </section>
+  <footer class="footer">InfraControl · учебный прототип. Состояние виртуальных машин необходимо проверять командами Vagrant и Ansible.</footer>
+</main>
+</body>
+</html>
