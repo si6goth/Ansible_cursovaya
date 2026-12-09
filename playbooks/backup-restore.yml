@@ -1,0 +1,47 @@
+---
+- name: Создать резервную копию PostgreSQL
+  hosts: database
+  become: true
+  tasks:
+    - name: Запустить установленный скрипт резервного копирования
+      ansible.builtin.command: "{{ backup_script }}"
+      register: backup_result
+      changed_when: true
+      tags: [backup]
+
+- name: Восстановить PostgreSQL из резервной копии
+  hosts: database
+  become: true
+  vars:
+    restore_file: "{{ backup_file | default('') }}"
+  tasks:
+    - name: Проверить, что путь к резервной копии задан
+      ansible.builtin.assert:
+        that:
+          - restore_file | length > 0
+          - restore_file is match('^/var/backups/postgresql/[A-Za-z0-9_.-]+\.dump$')
+        fail_msg: "Передайте -e backup_file=/var/backups/postgresql/appdb-YYYYmmdd-HHMMSS.dump"
+      tags: [restore]
+
+    - name: Проверить существование файла
+      ansible.builtin.stat:
+        path: "{{ restore_file }}"
+      register: backup_stat
+      tags: [restore]
+
+    - name: Убедиться, что файл существует
+      ansible.builtin.assert:
+        that:
+          - backup_stat.stat.exists
+          - backup_stat.stat.isreg
+      tags: [restore]
+
+    - name: Восстановить базу (операция изменяет данные)
+      become_user: postgres
+      community.postgresql.postgresql_db:
+        name: "{{ postgresql_db }}"
+        state: restore
+        target: "{{ restore_file }}"
+        login_unix_socket: /var/run/postgresql
+        login_user: postgres
+      tags: [restore]
