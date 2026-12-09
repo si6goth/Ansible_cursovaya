@@ -1,0 +1,13 @@
+---
+project_name: infra-demo
+app_root: /opt/infra-demo
+app_port: 8080
+nginx_server_name: _
+postgresql_version: "14"
+postgresql_db: appdb
+postgresql_user: appuser
+# Замените значение через Ansible Vault перед реальным развертыванием.
+postgresql_password: "CHANGE_ME_USE_VAULT"
+backup_dir: /var/backups/postgresql
+backup_retention_days: 14
+backup_schedule: "15 2 * * *"
